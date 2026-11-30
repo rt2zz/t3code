@@ -1795,10 +1795,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
         const quota = UsageLimitSourceId.make("quota");
         const router = ProviderInstanceId.make("openrouter");
         const withUsage = yield* serverSettings.updateSettings({
-          snoozePresets: [
-            { kind: "after", minutes: 60 },
-            { kind: "random", minMinutes: 60, maxMinutes: 180 },
-          ],
+          snoozePresets: [{ kind: "after", minutes: 60 }, { kind: "random" }],
           cloudSpeechCredentials: { openai: usageReference, xai: "literal-fixture" },
           textGenerators: {
             [router]: {

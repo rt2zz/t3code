@@ -57,18 +57,4 @@ describe("SnoozePresetsRow", () => {
     const added = page.getByRole("group", { name: `Snooze option ${MAX_SNOOZE_PRESETS}` });
     await expect.element(added.getByRole("textbox", { name: "Amount" })).toHaveValue("30");
   });
-
-  it("moves a Random window's other end along when one end passes it", async () => {
-    state.presets = [{ kind: "random", minMinutes: 60, maxMinutes: 180 }];
-    // The row reads no route state.
-    await using _screen = await render(<SnoozePresetsRow />, { router: false });
-    state.updateSettings.mockReset();
-
-    await userEvent.fill(page.getByRole("textbox", { name: "Earliest amount" }), "5");
-    await userEvent.keyboard("{Enter}");
-
-    expect(state.updateSettings.mock.lastCall?.[0]).toEqual({
-      snoozePresets: [{ kind: "random", minMinutes: 300, maxMinutes: 300 }],
-    });
-  });
 });

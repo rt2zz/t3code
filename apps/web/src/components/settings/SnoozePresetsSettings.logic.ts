@@ -17,8 +17,8 @@ export function reconcileSnoozeDraft<T>(
 }
 
 /**
- * Orders editor rows the way the menu lists them: soonest wake first, with options that
- * have no wake right now (a passed "Today") last. Ties keep their current order.
+ * Orders editor rows the way the menu lists them: Random first, then soonest wake first, with
+ * options that have no wake right now (a passed "Today") last. Ties keep their current order.
  */
 export function sortSnoozeRows<K>(
   presets: ReadonlyArray<SnoozePresetSetting>,
@@ -28,7 +28,9 @@ export function sortSnoozeRows<K>(
   const order = presets
     .map((preset, index) => ({
       index,
-      wake: resolveSnoozePreset(preset, now)?.snoozedUntil ?? null,
+      // "" sorts before every wake time.
+      wake:
+        preset.kind === "random" ? "" : (resolveSnoozePreset(preset, now)?.snoozedUntil ?? null),
     }))
     .toSorted((a, b) =>
       a.wake === b.wake ? 0 : a.wake === null ? 1 : b.wake === null ? -1 : a.wake < b.wake ? -1 : 1,

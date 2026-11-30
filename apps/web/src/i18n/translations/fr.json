@@ -13281,9 +13281,7 @@
   "bd9130b2a7ca2500": "{count, plural, =1 {Tentative de recherche de pull requests} other {{count} tentatives de recherche de pull requests}}",
   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Recherche de pull requests} completed {Pull requests recherchées} failed {Échec de la recherche de pull requests} declined {Recherche de pull requests refusée} stopped {Recherche de pull requests arrêtée} other {Recherche de pull requests}}",
   "4f1de41aaaa9ca64": "Aléatoire",
-  "d5c2d8fd8f3e56b0": "Choix proposés dans chaque menu de report, du plus proche au plus lointain. Un jour de semaine désigne le prochain après aujourd’hui. Aléatoire réveille à un moment au hasard dans sa plage, en journée quand c’est possible.",
-  "58ef9c4fc308dc25": "Quantité de début",
-  "933094af462d88be": "à",
-  "cbfa97408c4b7270": "Quantité de fin",
-  "3d43b22528e9b5ce": "reporter préréglages heures plus tard ce soir demain semaine prochaine rappel aléatoire"
+  "d001d6cb8ec7dce6": "Choix proposés dans chaque menu de report, après Aléatoire du plus proche au plus lointain. Un jour de semaine désigne le prochain après aujourd’hui. Aléatoire réveille à un moment au hasard entre le choix le plus proche et le plus lointain, en journée quand c’est possible.",
+  "3d43b22528e9b5ce": "reporter préréglages heures plus tard ce soir demain semaine prochaine rappel aléatoire",
+  "d713193fc07949a5": "Nécessite deux autres options"
 }

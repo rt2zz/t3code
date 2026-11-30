@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import {
   DEFAULT_SNOOZE_PRESETS,
   MAX_SNOOZE_PRESET_MINUTES,
@@ -7,6 +7,7 @@ import {
   type SnoozePresetSetting,
 } from "@t3tools/contracts/settings";
 import {
+  isIndefiniteSnooze,
   resolveSnoozePreset,
   resolveSnoozePresets,
   snoozePresetId,
@@ -84,10 +85,13 @@ const ADD_CANDIDATES: ReadonlyArray<SnoozePresetSetting> = [
   { kind: "after", minutes: 24 * 60 },
 ];
 
-/** The largest unit that divides every value evenly. */
-function fittingUnit(minutes: ReadonlyArray<number>): DurationUnit {
-  const fits = (unit: DurationUnit) => minutes.every((value) => value % UNIT_MINUTES[unit] === 0);
-  return fits("days") ? "days" : fits("hours") ? "hours" : "minutes";
+function splitMinutes(minutes: number): { amount: number; unit: DurationUnit } {
+  if (minutes % UNIT_MINUTES.days === 0)
+    return { amount: minutes / UNIT_MINUTES.days, unit: "days" };
+  if (minutes % UNIT_MINUTES.hours === 0) {
+    return { amount: minutes / UNIT_MINUTES.hours, unit: "hours" };
+  }
+  return { amount: minutes, unit: "minutes" };
 }
 
 function nextCandidate(presets: ReadonlyArray<SnoozePresetSetting>): SnoozePresetSetting {
@@ -115,7 +119,6 @@ const isSnoozePresetDay = Schema.is(SnoozePresetDay);
 interface KindMemory {
   readonly minutes: number;
   readonly time: string;
-  readonly window: { readonly minMinutes: number; readonly maxMinutes: number };
 }
 
 function withWhen(
@@ -126,19 +129,9 @@ function withWhen(
   if (when === "after") {
     return preset.kind === "after" ? preset : { kind: "after", minutes: memory.minutes };
   }
-  if (when === "random") {
-    return preset.kind === "random" ? preset : { kind: "random", ...memory.window };
-  }
+  if (when === "random") return { kind: "random" };
   if (!isSnoozePresetDay(when)) return null;
   return { kind: "at", day: when, time: preset.kind === "at" ? preset.time : memory.time };
-}
-
-function remember(memory: KindMemory, preset: SnoozePresetSetting): KindMemory {
-  if (preset.kind === "after") return { ...memory, minutes: preset.minutes };
-  if (preset.kind === "random") {
-    return { ...memory, window: { minMinutes: preset.minMinutes, maxMinutes: preset.maxMinutes } };
-  }
-  return { ...memory, time: preset.time };
 }
 
 /**
@@ -211,7 +204,7 @@ export function SnoozePresetsRow() {
       settingKeys={["snoozePresets"]}
       {...searchableSetting("snooze-options")}
       description={gt(
-        "Choices in every snooze menu, listed soonest first. Weekdays mean the next one after today. Random wakes at a random time in its window, during the day when it can.",
+        "Choices in every snooze menu, listed soonest first after Random. Weekdays mean the next one after today. Random wakes at a random time between the soonest and latest choices, during the day when it can.",
       )}
       resetAction={
         !mixed && sameSnoozePresets(presets, DEFAULT_SNOOZE_PRESETS) ? null : (
@@ -263,24 +256,42 @@ function SnoozePresetList(props: {
   const now = new Date(`${nowMinute}Z`);
   const formatTime = (date: Date) =>
     formatShortTimestamp(date.toISOString(), props.timestampFormat, locale);
+  const menuPresets = resolveSnoozePresets(now, { presets: props.presets, formatTime, locale }, m);
+  const randomRow = menuPresets.find((preset) => preset.id === "random");
+  const timedMenu = menuPresets.filter(
+    (preset) => preset !== randomRow && !isIndefiniteSnooze(preset.snoozedUntil),
+  );
   const seenIds = new Set<string>();
   const seenWakes = new Set<string>();
   const previews = props.presets.map((preset) => {
+    if (preset.kind === "random") {
+      if (seenIds.has("random")) {
+        return { tone: "muted", text: gt("Duplicate of an option above") } as const;
+      }
+      seenIds.add("random");
+      const [soonest, latest] = [timedMenu[0], timedMenu.at(-1)];
+      // The window by its ends' labels, as "In 1 hour – Next week"; the menu shows no time.
+      return randomRow && soonest && latest
+        ? ({
+            tone: "menu",
+            label: randomRow.label,
+            when: `${soonest.label} – ${latest.label}`,
+          } as const)
+        : ({ tone: "muted", text: gt("Needs two other options") } as const);
+    }
     const resolved = resolveSnoozePreset(preset, now, formatTime, m, locale);
     if (resolved === null) return { tone: "muted", text: gt("Passed for today") } as const;
     if (seenIds.has(resolved.id)) {
       return { tone: "muted", text: gt("Duplicate of an option above") } as const;
     }
-    // A Random row's time is its window's start, which a set time can share.
-    if (preset.kind !== "random" && seenWakes.has(resolved.snoozedUntil)) {
+    if (seenWakes.has(resolved.snoozedUntil)) {
       return { tone: "muted", text: gt("Same time as an option above") } as const;
     }
     seenIds.add(resolved.id);
-    if (preset.kind !== "random") seenWakes.add(resolved.snoozedUntil);
+    seenWakes.add(resolved.snoozedUntil);
     return { tone: "menu", label: resolved.label, when: resolved.whenLabel } as const;
   });
 
-  const menuPresets = resolveSnoozePresets(now, { presets: props.presets, formatTime, locale }, m);
   const repeatedLabels = new Set(
     menuPresets
       .map((preset) => preset.label)
@@ -373,13 +384,9 @@ function SnoozePresetFields(props: {
   const locale = useLocale();
   const { preset, onChange } = props;
   const when: When = preset.kind === "at" ? preset.day : preset.kind;
-  // Switching kinds keeps the other kinds' last values, so a misclick on "When" can be undone
-  // without retyping it.
-  const [memory, setMemory] = useState<KindMemory>({
-    minutes: 60,
-    time: "09:00",
-    window: { minMinutes: 60, maxMinutes: 180 },
-  });
+  // Switching between a duration and a set time keeps the other kind's last value, so a
+  // misclick on "When" can be undone without retyping it.
+  const [memory, setMemory] = useState<KindMemory>({ minutes: 60, time: "09:00" });
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       <Select
@@ -388,7 +395,11 @@ function SnoozePresetFields(props: {
         onValueChange={(value) => {
           const next = value === null ? null : withWhen(preset, value, memory);
           if (!next) return;
-          if (next.kind !== preset.kind) setMemory(remember(memory, preset));
+          if (preset.kind === "after" && next.kind !== "after") {
+            setMemory({ ...memory, minutes: preset.minutes });
+          }
+          if (preset.kind === "at" && next.kind !== "at")
+            setMemory({ ...memory, time: preset.time });
           onChange(next);
         }}
       >
@@ -403,24 +414,10 @@ function SnoozePresetFields(props: {
           ))}
         </SelectPopup>
       </Select>
-      {preset.kind === "after" ? (
+      {preset.kind === "random" ? null : preset.kind === "after" ? (
         <DurationFields
-          minutes={[preset.minutes]}
-          onChange={(minutes) => onChange({ ...preset, minutes: minutes[0] ?? preset.minutes })}
-        />
-      ) : preset.kind === "random" ? (
-        <DurationFields
-          minutes={[preset.minMinutes, preset.maxMinutes]}
-          // Moving one end past the other moves the other with it.
-          onChange={(minutes) => {
-            const minMinutes = minutes[0] ?? preset.minMinutes;
-            const maxMinutes = minutes[1] ?? preset.maxMinutes;
-            onChange(
-              minMinutes === preset.minMinutes
-                ? { ...preset, minMinutes: Math.min(minMinutes, maxMinutes), maxMinutes }
-                : { ...preset, minMinutes, maxMinutes: Math.max(minMinutes, maxMinutes) },
-            );
-          }}
+          minutes={preset.minutes}
+          onChange={(minutes) => onChange({ ...preset, minutes })}
         />
       ) : (
         <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -446,63 +443,70 @@ function SnoozePresetFields(props: {
   );
 }
 
-/** One duration, or a window's two ends, in one shared unit. */
-function DurationFields(props: {
-  minutes: ReadonlyArray<number>;
-  onChange: (minutes: ReadonlyArray<number>) => void;
-}) {
+function DurationFields(props: { minutes: number; onChange: (minutes: number) => void }) {
   const gt = useGT();
   const m = useMessages();
   // The chosen unit stays put while stepping, so 59 → 60 minutes does not jump to hours.
-  const [chosenUnit, setChosenUnit] = useState(() => fittingUnit(props.minutes));
-  const unit = props.minutes.every((minutes) => minutes % UNIT_MINUTES[chosenUnit] === 0)
-    ? chosenUnit
-    : fittingUnit(props.minutes);
-  const amounts = props.minutes.map((minutes) => minutes / UNIT_MINUTES[unit]);
-  const isWindow = amounts.length > 1;
-  const amountLabels = isWindow ? [gt("Earliest amount"), gt("Latest amount")] : [gt("Amount")];
+  const [chosenUnit, setChosenUnit] = useState(() => splitMinutes(props.minutes).unit);
+  const unit =
+    props.minutes % UNIT_MINUTES[chosenUnit] === 0 ? chosenUnit : splitMinutes(props.minutes).unit;
+  const amount = props.minutes / UNIT_MINUTES[unit];
+  const maxAmount = Math.floor(MAX_SNOOZE_PRESET_MINUTES / UNIT_MINUTES[unit]);
+  // Typing stays local until the field commits (blur, Enter, or a step), so half-typed
+  // values never reach the server.
+  const [draft, setDraft] = useState<number | null>(amount);
+  const [draftSource, setDraftSource] = useState(`${props.minutes}:${unit}`);
+  if (draftSource !== `${props.minutes}:${unit}`) {
+    setDraftSource(`${props.minutes}:${unit}`);
+    setDraft(amount);
+  }
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
-      {amounts.map((amount, index) => (
-        <Fragment key={amountLabels[index]}>
-          {index > 0 ? (
-            <span className="text-xs text-muted-foreground">
-              {gt("to", { $context: "between two durations, as in: Random 1 to 3 hours" })}
-            </span>
-          ) : null}
-          <AmountField
-            amount={amount}
-            source={`${props.minutes[index]}:${unit}`}
-            maxAmount={Math.floor(MAX_SNOOZE_PRESET_MINUTES / UNIT_MINUTES[unit])}
-            label={amountLabels[index]!}
-            // Narrower, so a window's row still fits beside its menu preview.
-            className={isWindow ? "w-24" : "w-32"}
-            onCommit={(next) =>
-              props.onChange(
-                props.minutes.map((minutes, candidate) =>
-                  candidate === index ? next * UNIT_MINUTES[unit] : minutes,
-                ),
-              )
-            }
+      <NumberField
+        size="sm"
+        className="w-32"
+        min={1}
+        max={maxAmount}
+        step={1}
+        value={draft}
+        onValueChange={setDraft}
+        onValueCommitted={(value) => {
+          if (value === null) {
+            setDraft(amount);
+            return;
+          }
+          const next = Math.min(maxAmount, Math.max(1, Math.round(value)));
+          setDraft(next);
+          if (next !== amount) props.onChange(next * UNIT_MINUTES[unit]);
+        }}
+      >
+        <NumberFieldGroup>
+          <NumberFieldDecrement aria-label={gt("Decrease")} />
+          <NumberFieldInput
+            aria-label={gt("Amount")}
+            // Base UI commits on blur but not on Enter; refocus so keyboard users stay put.
+            onKeyDown={(event) => {
+              if (event.key !== "Enter") return;
+              const input = event.currentTarget;
+              input.blur();
+              input.focus();
+            }}
           />
-        </Fragment>
-      ))}
+          <NumberFieldIncrement aria-label={gt("Increase")} />
+        </NumberFieldGroup>
+      </NumberField>
       <Select
         value={unit}
         items={Object.fromEntries(
           (Object.keys(UNIT_LABELS) as DurationUnit[]).map((value) => [
             value,
-            m(UNIT_LABELS[value], { count: amounts.at(-1) }),
+            m(UNIT_LABELS[value], { count: amount }),
           ]),
         )}
         onValueChange={(value) => {
           if (value === "minutes" || value === "hours" || value === "days") {
             setChosenUnit(value);
-            props.onChange(
-              amounts.map((amount) =>
-                Math.min(amount * UNIT_MINUTES[value], MAX_SNOOZE_PRESET_MINUTES),
-              ),
-            );
+            props.onChange(Math.min(amount * UNIT_MINUTES[value], MAX_SNOOZE_PRESET_MINUTES));
           }
         }}
       >
@@ -516,66 +520,11 @@ function DurationFields(props: {
         <SelectPopup>
           {(Object.keys(UNIT_LABELS) as DurationUnit[]).map((value) => (
             <SelectItem hideIndicator key={value} value={value}>
-              {m(UNIT_LABELS[value], { count: amounts.at(-1) })}
+              {m(UNIT_LABELS[value], { count: amount })}
             </SelectItem>
           ))}
         </SelectPopup>
       </Select>
     </div>
-  );
-}
-
-function AmountField(props: {
-  amount: number;
-  /** Changes whenever the saved value or its unit does, resetting the draft. */
-  source: string;
-  maxAmount: number;
-  label: string;
-  className: string;
-  onCommit: (amount: number) => void;
-}) {
-  const gt = useGT();
-  // Typing stays local until the field commits (blur, Enter, or a step), so half-typed
-  // values never reach the server.
-  const [draft, setDraft] = useState<number | null>(props.amount);
-  const [draftSource, setDraftSource] = useState(props.source);
-  if (draftSource !== props.source) {
-    setDraftSource(props.source);
-    setDraft(props.amount);
-  }
-  return (
-    <NumberField
-      size="sm"
-      className={props.className}
-      min={1}
-      max={props.maxAmount}
-      step={1}
-      value={draft}
-      onValueChange={setDraft}
-      onValueCommitted={(value) => {
-        if (value === null) {
-          setDraft(props.amount);
-          return;
-        }
-        const next = Math.min(props.maxAmount, Math.max(1, Math.round(value)));
-        setDraft(next);
-        if (next !== props.amount) props.onCommit(next);
-      }}
-    >
-      <NumberFieldGroup>
-        <NumberFieldDecrement aria-label={gt("Decrease")} />
-        <NumberFieldInput
-          aria-label={props.label}
-          // Base UI commits on blur but not on Enter; refocus so keyboard users stay put.
-          onKeyDown={(event) => {
-            if (event.key !== "Enter") return;
-            const input = event.currentTarget;
-            input.blur();
-            input.focus();
-          }}
-        />
-        <NumberFieldIncrement aria-label={gt("Increase")} />
-      </NumberFieldGroup>
-    </NumberField>
   );
 }

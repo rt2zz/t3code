@@ -13288,9 +13288,7 @@
   "bd9130b2a7ca2500": "{count, plural, =1 {Försökte söka efter pull requests} other {Försökte söka efter pull requests {count} gånger}}",
   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Söker efter pull requests} completed {Sökte efter pull requests} failed {Det gick inte att söka efter pull requests} declined {Sökning efter pull requests nekades} stopped {Sökning efter pull requests stoppades} other {Söker efter pull requests}}",
   "4f1de41aaaa9ca64": "Slumpvis",
-  "d5c2d8fd8f3e56b0": "Val i varje snooze-meny, närmast först. Veckodagar betyder nästa efter i dag. Slumpvis väcker vid en slumpad tid i sitt intervall, helst på dagen.",
-  "58ef9c4fc308dc25": "Tidigast: antal",
-  "933094af462d88be": "till",
-  "cbfa97408c4b7270": "Senast: antal",
-  "3d43b22528e9b5ce": "snooza förval tider senare i kväll i morgon nästa vecka påminn snooze slumpvis"
+  "d001d6cb8ec7dce6": "Val i varje snooze-meny, efter Slumpvis närmast först. Veckodagar betyder nästa efter i dag. Slumpvis väcker vid en slumpad tid mellan det närmaste och det senaste valet, helst på dagen.",
+  "3d43b22528e9b5ce": "snooza förval tider senare i kväll i morgon nästa vecka påminn snooze slumpvis",
+  "d713193fc07949a5": "Kräver två andra val"
 }

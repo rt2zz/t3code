@@ -13289,9 +13289,7 @@
   "bd9130b2a7ca2500": "{count, plural, =1 {Podjęto próbę wyszukania pull requestów} few {Podjęto {count} próby wyszukania pull requestów} other {Podjęto {count} prób wyszukania pull requestów}}",
   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Wyszukiwanie pull requestów} completed {Wyszukano pull requesty} failed {Nie udało się wyszukać pull requestów} declined {Odrzucono wyszukiwanie pull requestów} stopped {Przerwano wyszukiwanie pull requestów} other {Wyszukiwanie pull requestów}}",
   "4f1de41aaaa9ca64": "Losowo",
-  "d5c2d8fd8f3e56b0": "Opcje w każdym menu uśpienia, od najbliższych. Dni tygodnia oznaczają najbliższy po dzisiaj. Losowo budzi w przypadkowym momencie w swoim przedziale, w miarę możliwości w ciągu dnia.",
-  "58ef9c4fc308dc25": "Najwcześniej: ilość",
-  "933094af462d88be": "do",
-  "cbfa97408c4b7270": "Najpóźniej: ilość",
-  "3d43b22528e9b5ce": "uśpij gotowe ustawienia czasy później dziś wieczorem jutro w przyszłym tygodniu przypomnij losowo"
+  "d001d6cb8ec7dce6": "Opcje w każdym menu uśpienia: najpierw Losowo, potem od najbliższych. Dni tygodnia oznaczają najbliższy po dzisiaj. Losowo budzi w przypadkowym momencie między najbliższą a najdalszą opcją, w miarę możliwości w ciągu dnia.",
+  "3d43b22528e9b5ce": "uśpij gotowe ustawienia czasy później dziś wieczorem jutro w przyszłym tygodniu przypomnij losowo",
+  "d713193fc07949a5": "Wymaga dwóch innych opcji"
 }

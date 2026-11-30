@@ -120,28 +120,21 @@ export const SnoozePresetDay = Schema.Literals([
   "sunday",
 ]);
 export type SnoozePresetDay = typeof SnoozePresetDay.Type;
-const SnoozePresetMinutes = Schema.Int.check(
-  Schema.isBetween({ minimum: 1, maximum: MAX_SNOOZE_PRESET_MINUTES }),
-);
 /**
  * `after` wakes a fixed time from now. `at` wakes at a local time; a weekday is its next occurrence
- * after today. `random` wakes at a moment rolled between two durations from now.
+ * after today. `random` wakes at a random time between the soonest and latest of the others.
  */
 export const SnoozePresetSetting = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("after"),
-    minutes: SnoozePresetMinutes,
+    minutes: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: MAX_SNOOZE_PRESET_MINUTES })),
   }),
   Schema.Struct({
     kind: Schema.Literal("at"),
     day: SnoozePresetDay,
     time: Schema.String.check(Schema.isPattern(/^([01]\d|2[0-3]):[0-5]\d$/)),
   }),
-  Schema.Struct({
-    kind: Schema.Literal("random"),
-    minMinutes: SnoozePresetMinutes,
-    maxMinutes: SnoozePresetMinutes,
-  }).check(Schema.makeFilter((window) => window.minMinutes <= window.maxMinutes)),
+  Schema.Struct({ kind: Schema.Literal("random") }),
 ]);
 export type SnoozePresetSetting = typeof SnoozePresetSetting.Type;
 export const SnoozePresetSettings = Schema.Array(SnoozePresetSetting).check(

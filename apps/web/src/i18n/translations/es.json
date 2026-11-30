@@ -13276,9 +13276,7 @@
   "bd9130b2a7ca2500": "{count, plural, =1 {Se intentó buscar pull requests} other {Se intentó buscar pull requests {count} veces}}",
   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Se buscaron pull requests} failed {No se pudieron buscar pull requests} declined {Se rechazó la búsqueda de pull requests} stopped {Se detuvo la búsqueda de pull requests} other {Buscando pull requests}}",
   "4f1de41aaaa9ca64": "Aleatorio",
-  "d5c2d8fd8f3e56b0": "Opciones de todos los menús de posponer, de la más próxima a la más lejana. Los días de la semana indican el siguiente después de hoy. Aleatorio despierta en un momento al azar dentro de su intervalo, de día cuando puede.",
-  "58ef9c4fc308dc25": "Cantidad inicial",
-  "933094af462d88be": "a",
-  "cbfa97408c4b7270": "Cantidad final",
-  "3d43b22528e9b5ce": "posponer valores predefinidos horas más tarde esta noche mañana la próxima semana recordar aleatorio"
+  "d001d6cb8ec7dce6": "Opciones de todos los menús de posponer, tras Aleatorio de la más próxima a la más lejana. Los días de la semana indican el siguiente después de hoy. Aleatorio despierta en un momento al azar entre la opción más próxima y la más lejana, de día cuando puede.",
+  "3d43b22528e9b5ce": "posponer valores predefinidos horas más tarde esta noche mañana la próxima semana recordar aleatorio",
+  "d713193fc07949a5": "Necesita otras dos opciones"
 }
