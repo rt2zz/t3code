@@ -10745,7 +10745,6 @@
   "26184a346ce1c1dc": "{count, plural, one {dzień} few {dni} many {dni} other {dni}}",
   "f84c89790e008f96": "Za",
   "5717fb8ba7e64068": "Dzisiaj",
-  "bf61ac437d87efe9": "Opcje w każdym menu uśpienia, od najbliższych. Dni tygodnia oznaczają najbliższy po dzisiaj.",
   "8bb245539b66f335": "Zresetuj opcje uśpienia do domyślnych",
   "d3d892e3b378a068": "Minione na dzisiaj",
   "f9545569e1e07fa7": "Duplikat opcji powyżej",
@@ -11933,7 +11932,6 @@
   "7c5f0666ccc3196e": "długie linie bloki kodu diffy podglądy plików",
   "e854d0e805882190": "łącz pasujące repozytoria środowiska panel boczny",
   "c437e0f28c6d4a4b": "sortuj projekty panel boczny ręcznie utworzone ostatnie",
-  "cb309dc06cf679ae": "uśpij gotowe ustawienia czasy później dziś wieczorem jutro w przyszłym tygodniu przypomnij",
   "6751449c6188912d": "użycie limit limit zapytań reset obudź odzyskaj kontynuuj",
   "0aedae6a82c09429": "użycie limit limit zapytań reset odzyskaj kontynuuj",
   "85dbcfec2d41f534": "ukryj zwiń uruchomione monitorowane wątki skrzynka panel boczny półka",
@@ -13289,5 +13287,11 @@
   "38785e57e9d383b9": "Dodaj projekt i przenieś",
   "47d674b1232b75b5": "{count, plural, =1 {Wyszukano pull requesty} other {Wyszukano pull requesty {count} razy}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {Podjęto próbę wyszukania pull requestów} few {Podjęto {count} próby wyszukania pull requestów} other {Podjęto {count} prób wyszukania pull requestów}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Wyszukiwanie pull requestów} completed {Wyszukano pull requesty} failed {Nie udało się wyszukać pull requestów} declined {Odrzucono wyszukiwanie pull requestów} stopped {Przerwano wyszukiwanie pull requestów} other {Wyszukiwanie pull requestów}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Wyszukiwanie pull requestów} completed {Wyszukano pull requesty} failed {Nie udało się wyszukać pull requestów} declined {Odrzucono wyszukiwanie pull requestów} stopped {Przerwano wyszukiwanie pull requestów} other {Wyszukiwanie pull requestów}}",
+  "4f1de41aaaa9ca64": "Losowo",
+  "d5c2d8fd8f3e56b0": "Opcje w każdym menu uśpienia, od najbliższych. Dni tygodnia oznaczają najbliższy po dzisiaj. Losowo budzi w przypadkowym momencie w swoim przedziale, w miarę możliwości w ciągu dnia.",
+  "58ef9c4fc308dc25": "Najwcześniej: ilość",
+  "933094af462d88be": "do",
+  "cbfa97408c4b7270": "Najpóźniej: ilość",
+  "3d43b22528e9b5ce": "uśpij gotowe ustawienia czasy później dziś wieczorem jutro w przyszłym tygodniu przypomnij losowo"
 }

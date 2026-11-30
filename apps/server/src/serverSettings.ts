@@ -154,6 +154,7 @@ const normalizeServerSettings = (
 export interface SettingsClient {
   readonly secretReferences: boolean;
   readonly httpUsageLimitSources?: boolean;
+  readonly randomSnoozePresets?: boolean;
 }
 
 export function redactServerSettingsForClient(
@@ -182,6 +183,10 @@ export function redactServerSettingsForClient(
             ([, source]) => source.kind === "cliproxy",
           ),
         ),
+    // Older clients decode only "after" and "at" presets. Saving from one drops the Random ones.
+    snoozePresets: client.randomSnoozePresets
+      ? shaped.snoozePresets
+      : shaped.snoozePresets.filter((preset) => preset.kind !== "random"),
   });
 }
 

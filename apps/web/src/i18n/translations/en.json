@@ -10782,7 +10782,6 @@
   "26184a346ce1c1dc": "{count, plural, one {day} other {days}}",
   "f84c89790e008f96": "In",
   "5717fb8ba7e64068": "Today",
-  "bf61ac437d87efe9": "Choices in every snooze menu, listed soonest first. Weekdays mean the next one after today.",
   "8bb245539b66f335": "Reset snooze options to default",
   "d3d892e3b378a068": "Passed for today",
   "f9545569e1e07fa7": "Duplicate of an option above",
@@ -11970,7 +11969,6 @@
   "7c5f0666ccc3196e": "long lines code blocks diffs file previews",
   "e854d0e805882190": "combine matching repositories environments sidebar",
   "c437e0f28c6d4a4b": "sort projects sidebar manual created recent",
-  "cb309dc06cf679ae": "snooze presets times later tonight tomorrow next week remind",
   "6751449c6188912d": "usage quota rate limit reset wake recover continue",
   "0aedae6a82c09429": "usage quota rate limit reset recover continue",
   "85dbcfec2d41f534": "hide fold running monitoring threads inbox sidebar shelf",
@@ -13289,5 +13287,11 @@
   "38785e57e9d383b9": "Add project and move",
   "47d674b1232b75b5": "{count, plural, =1 {Searched pull requests} other {Searched pull requests {count} times}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {Tried to search pull requests} other {Tried to search pull requests {count} times}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Searching pull requests} completed {Searched pull requests} failed {Failed to search pull requests} declined {Declined to search pull requests} stopped {Stopped searching pull requests} other {Searching pull requests}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Searching pull requests} completed {Searched pull requests} failed {Failed to search pull requests} declined {Declined to search pull requests} stopped {Stopped searching pull requests} other {Searching pull requests}}",
+  "4f1de41aaaa9ca64": "Random",
+  "d5c2d8fd8f3e56b0": "Choices in every snooze menu, listed soonest first. Weekdays mean the next one after today. Random wakes at a random time in its window, during the day when it can.",
+  "58ef9c4fc308dc25": "Earliest amount",
+  "933094af462d88be": "to",
+  "cbfa97408c4b7270": "Latest amount",
+  "3d43b22528e9b5ce": "snooze presets times later tonight tomorrow next week remind random"
 }

@@ -499,6 +499,22 @@ describe("resolveSnoozePresets", () => {
       ]),
     ).toEqual(["In 3 hours 18:00"]);
   });
+
+  it("shows a Random's window only when another Random needs telling it apart", () => {
+    // Wednesday 15:00.
+    const now = localDate(2026, 4, 8, 15);
+    const soon = { kind: "random", minMinutes: 60, maxMinutes: 180 } as const;
+    const later = { kind: "random", minMinutes: 24 * 60, maxMinutes: 3 * 24 * 60 } as const;
+    // A Random sorts by its window's start, and a duration starting there still gets its own row.
+    expect(menu(now, [{ kind: "after", minutes: 60 }, soon])).toEqual([
+      "In 1 hour 16:00",
+      "Random ",
+    ]);
+    expect(menu(now, [later, soon, soon])).toEqual([
+      "Random 16:00 – 18:00",
+      "Random Thu 15:00 – Sat 15:00",
+    ]);
+  });
 });
 
 describe("pickSnoozePreset", () => {
@@ -516,6 +532,28 @@ describe("pickSnoozePreset", () => {
       presets,
     });
     expect(picked?.snoozedUntil).toBe(localDate(2026, 4, 8, 18, 30).toISOString());
+  });
+
+  it("rolls a Random's wake when picked, keeping to daytime when its window has any", () => {
+    const pickAt = (now: Date, minMinutes: number, maxMinutes: number, roll: number) => {
+      const presets = [{ kind: "random", minMinutes, maxMinutes }] as const;
+      return pickSnoozePreset({
+        shown: resolveSnoozePresets(now, { presets }),
+        id: `random:${minMinutes}:${maxMinutes}`,
+        now,
+        presets,
+        roll: () => roll,
+      })?.snoozedUntil;
+    };
+    // Wednesday 19:00, 1 to 14 hours: 20:00 to Thursday 9:00 is daytime only from 8:00.
+    const wednesday = localDate(2026, 4, 8, 19);
+    expect(pickAt(wednesday, 60, 14 * 60, 0)).toBe(localDate(2026, 4, 9, 8).toISOString());
+    expect(pickAt(wednesday, 60, 14 * 60, 0.5)).toBe(localDate(2026, 4, 9, 8, 30).toISOString());
+    // 22:00 to midnight has no daytime, so the whole window is fair.
+    expect(pickAt(localDate(2026, 4, 8, 21), 60, 180, 0.5)).toBe(
+      localDate(2026, 4, 8, 23).toISOString(),
+    );
+    expect(pickAt(wednesday, 90, 90, 0.5)).toBe(localDate(2026, 4, 8, 20, 30).toISOString());
   });
 
   it("keeps a set time's shown wake when the day changes while the menu is open", () => {

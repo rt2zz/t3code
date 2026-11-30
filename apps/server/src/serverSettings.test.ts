@@ -1795,6 +1795,10 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
         const quota = UsageLimitSourceId.make("quota");
         const router = ProviderInstanceId.make("openrouter");
         const withUsage = yield* serverSettings.updateSettings({
+          snoozePresets: [
+            { kind: "after", minutes: 60 },
+            { kind: "random", minMinutes: 60, maxMinutes: 180 },
+          ],
           cloudSpeechCredentials: { openai: usageReference, xai: "literal-fixture" },
           textGenerators: {
             [router]: {
@@ -1874,6 +1878,14 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
             httpUsageLimitSources: true,
           }).usageLimitSources[quota]?.kind,
           "http",
+        );
+        assert.deepEqual(legacy.snoozePresets, [{ kind: "after", minutes: 60 }]);
+        assert.deepEqual(
+          ServerSettingsModule.redactServerSettingsForClient(withUsage, {
+            secretReferences: false,
+            randomSnoozePresets: true,
+          }).snoozePresets,
+          withUsage.snoozePresets,
         );
         assert.equal(legacy.textGenerators[router]?.apiKey, SECRET_REDACTED);
         assert.equal(legacy.easDeviceHosts[0]?.accessToken, SECRET_REDACTED);

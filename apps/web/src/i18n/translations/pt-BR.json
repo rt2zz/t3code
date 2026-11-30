@@ -10773,7 +10773,6 @@
   "26184a346ce1c1dc": "{count, plural, one {dia} other {dias}}",
   "f84c89790e008f96": "Em",
   "5717fb8ba7e64068": "Hoje",
-  "bf61ac437d87efe9": "Opções de todos os menus de adiar, da mais próxima para a mais distante. Dias da semana significam o próximo depois de hoje.",
   "8bb245539b66f335": "Redefinir as opções de adiamento para o padrão",
   "d3d892e3b378a068": "Já passou hoje",
   "f9545569e1e07fa7": "Duplicata de uma opção acima",
@@ -11961,7 +11960,6 @@
   "7c5f0666ccc3196e": "linhas longas blocos de código diffs pré-visualizações de arquivos",
   "e854d0e805882190": "combinar repositórios correspondentes ambientes barra lateral",
   "c437e0f28c6d4a4b": "ordenar projetos barra lateral manual criação recentes",
-  "cb309dc06cf679ae": "adiar predefinições horários mais tarde hoje à noite amanhã próxima semana lembrar",
   "6751449c6188912d": "uso cota limite de taxa redefinir despertar recuperar continuar",
   "0aedae6a82c09429": "uso cota limite de taxa redefinir recuperar continuar",
   "85dbcfec2d41f534": "ocultar agrupar em execução monitoramento threads caixa de entrada barra lateral prateleira",
@@ -13281,5 +13279,11 @@
   "38785e57e9d383b9": "Adicionar projeto e mover",
   "47d674b1232b75b5": "{count, plural, =1 {Pull requests buscados} other {Pull requests buscados {count} vezes}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {Tentou buscar pull requests} other {Tentou buscar pull requests {count} vezes}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Pull requests buscados} failed {Falha ao buscar pull requests} declined {Busca de pull requests recusada} stopped {Busca de pull requests interrompida} other {Buscando pull requests}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Pull requests buscados} failed {Falha ao buscar pull requests} declined {Busca de pull requests recusada} stopped {Busca de pull requests interrompida} other {Buscando pull requests}}",
+  "4f1de41aaaa9ca64": "Aleatório",
+  "d5c2d8fd8f3e56b0": "Opções de todos os menus de adiar, da mais próxima para a mais distante. Dias da semana significam o próximo depois de hoje. Aleatório desperta em um momento sorteado dentro do intervalo, de dia quando possível.",
+  "58ef9c4fc308dc25": "Quantidade inicial",
+  "933094af462d88be": "a",
+  "cbfa97408c4b7270": "Quantidade final",
+  "3d43b22528e9b5ce": "adiar predefinições horários mais tarde hoje à noite amanhã próxima semana lembrar aleatório"
 }

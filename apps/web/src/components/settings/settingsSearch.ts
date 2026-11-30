@@ -499,7 +499,7 @@ export const SETTINGS_SEARCH_ITEMS = [
     id: "snooze-options",
     title: msg("Snooze options"),
     to: "/settings/threads",
-    searchTerms: [msg("snooze presets times later tonight tomorrow next week remind")],
+    searchTerms: [msg("snooze presets times later tonight tomorrow next week remind random")],
     environmentOnly: true,
     scope: "environment-defaults",
   },
